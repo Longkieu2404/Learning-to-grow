@@ -75,6 +75,16 @@ def spell_jobs():
         sys.exit(f"spell: đọc được {len(jobs)} file, {len(ph)} câu dẫn — kiểm tra lại van.js / spell.js")
     return jobs + [(d / f"p-{k}.mp3", v) for k, v in ph]
 
+def math_jobs():
+    """Toán › Đếm số lượng: đọc số (n-), câu hỏi "Có bao nhiêu ...?" (q-). Lấy từ NUM_WORDS và OBJECTS trong math.js."""
+    t = (ROOT / "public/js/math.js").read_text(encoding="utf8")
+    n0 = t.index("export const NUM_WORDS"); nums = re.findall(r'"([^"]+)"', t[n0:t.index("];", n0)])
+    o0 = t.index("export const OBJECTS"); objs = re.findall(r'\{ id: "(\w+)", e: "[^"]*", name: "([^"]+)" \}', t[o0:t.index("];", o0)])
+    if len(nums) != 21 or len(objs) < 10:
+        sys.exit(f"math.js: đọc được {len(nums)} số, {len(objs)} vật — kiểm tra lại định dạng")
+    d = OUT / "math"
+    return [(d / f"n-{k}.mp3", nums[k]) for k in range(1, 21)] + [(d / f"q-{i}.mp3", f"Có bao nhiêu {n}?") for i, n in objs]
+
 def build_jobs(which="all", only=None):
-    jobs = (alphabet_jobs() if which in ("alphabet", "all") else []) + (sounds_jobs() if which in ("sounds", "all") else []) + (van_jobs() if which in ("van", "all") else []) + (spell_jobs() if which in ("spell", "all") else [])
+    jobs = (alphabet_jobs() if which in ("alphabet", "all") else []) + (sounds_jobs() if which in ("sounds", "all") else []) + (van_jobs() if which in ("van", "all") else []) + (spell_jobs() if which in ("spell", "all") else []) + (math_jobs() if which in ("math", "all") else [])
     return [(p, t) for p, t in jobs if not only or p.stem in only]

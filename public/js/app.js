@@ -2,6 +2,7 @@ import { watchUser, login, register, loginGoogle, logout, loadProgress, saveProg
 import { getQuestions, VI_SECTIONS } from "./exercises.js";
 import { ALPHABET } from "./alphabet.js";
 import { SOUND_GROUPS, lessonByKey, snd, sndFile, wordFile } from "./sounds.js";
+import { MATH_SECTIONS, LEVELS, NUM_WORDS, countQuestions, nFile, qFile, qText } from "./math.js";
 import { VIDEO_GROUPS, videoList, videoTitle } from "./video.js";
 import { SPELL_GROUPS, spellLesson, spellClips, TONES } from "./spell.js";
 import { VAN_LEVELS, vanLesson, vanFile, vanWordFile, vanSay, plain, markWord } from "./van.js";
@@ -121,7 +122,7 @@ watchUser(async user => {
 const fmt = ts => new Date(ts).toLocaleString("vi-VN", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
 const EMPTY = '<p class="empty">Bé chưa học bài nào.<br>Hãy chọn một môn ở Trang chủ nhé! 🌈</p>';
 
-const secTitle = h => { if (h.section?.startsWith("snd:")) return " · Khám phá chữ và âm"; if (h.section?.startsWith("van:")) return " · Bé khám phá vần"; if (h.section?.startsWith("spell:")) return " · Đánh vần"; if (h.section?.startsWith("video:")) return " · Xem video";
+const secTitle = h => { if (h.section?.startsWith("snd:")) return " · Khám phá chữ và âm"; if (h.section?.startsWith("van:")) return " · Bé khám phá vần"; if (h.section?.startsWith("spell:")) return " · Đánh vần"; if (h.section?.startsWith("video:")) return " · Xem video"; if (h.section?.startsWith("count:")) return " · Đếm số lượng";
   const x = VI_SECTIONS.find(v => v.id === h.section); return x ? " · " + x.title : ""; };
 function renderHistory() {
   const box = $("historyList");
@@ -149,8 +150,9 @@ function renderInfo() {
 }
 
 // ---------- Học ----------
+const SUBJECT_MENU = { vi: "s-vi", math: "s-math" };   // môn có màn hình chọn bài riêng
 document.querySelectorAll(".subject").forEach(b => b.addEventListener("click", () =>
-  b.dataset.subject === "vi" ? show("s-vi") : start(b.dataset.subject)));
+  SUBJECT_MENU[b.dataset.subject] ? show(SUBJECT_MENU[b.dataset.subject]) : start(b.dataset.subject)));
 
 // Màn hình chọn phần học của môn Tiếng Việt (nội dung là hằng số trong exercises.js)
 $("viGrid").innerHTML = VI_SECTIONS.map((x, i) =>
@@ -290,7 +292,60 @@ async function videoEnded(v) {           // xem hết video: thưởng 1 sao cho
   try { await saveProgress(state.user.uid, "vi", 1, 1, key); } catch (e) { console.warn("Chưa lưu được", e); }
 }
 
+// ---------- Toán › Đếm số lượng ----------
+$("mathGrid").innerHTML = MATH_SECTIONS.map((x, i) =>
+  `<button class="sec" data-sec="${x.id}" style="background:${x.color}"><span class="sec-top"><span class="sec-ico">${x.icon}</span><span class="sec-num">${String(i + 1).padStart(2, "0")}</span></span>
+     <b>${x.title}</b><small>${x.desc}</small></button>`).join("");
+$("mathGrid").addEventListener("click", e => { if (e.target.closest(".sec")) show("s-count-levels"); });
+$("btnMathBack").addEventListener("click", () => show("s-home"));
+$("btnLevelsBack").addEventListener("click", () => show("s-math"));
+$("countLevels").innerHTML = LEVELS.map(l =>
+  `<button class="sec lvl" data-level="${l.id}" style="background:${l.color}"><span class="sec-ico">${l.icon}</span><b>${l.title}</b><small>${l.desc}</small></button>`).join("");
+$("countLevels").addEventListener("click", e => { const b = e.target.closest(".lvl"); if (b) startCount(+b.dataset.level); });
+$("btnCountBack").addEventListener("click", () => show("s-count-levels"));
+
+const countObjs = () => [...document.querySelectorAll("#cStage .cobj")];
+function setCounted(upTo) {                                  // đánh số các vật đã đếm: 1, 2, 3...
+  countObjs().forEach((b, i) => { const on = i < upTo; b.classList.toggle("done", on); b.querySelector("i").textContent = on ? i + 1 : ""; });
+}
+function startCount(level) {
+  state.subject = "math"; state.section = "count:" + level; state.back = "s-count-levels";
+  state.qs = countQuestions(level); state.i = 0; state.got = 0; $("cStars").textContent = state.stars;
+  show("s-count"); renderCount();
+}
+function renderCount() {
+  const q = state.qs[state.i]; q.missed = false; q.tapped = 0;
+  $("cBar").style.width = (state.i / state.qs.length * 100) + "%"; $("cFeedback").textContent = ""; $("cPrompt").textContent = qText(q.obj);
+  const cols = Math.min(q.count, 5), rows = Math.ceil(q.count / 5), st = $("cStage");
+  st.style.setProperty("--cols", cols); st.style.setProperty("--rows", rows);
+  st.innerHTML = Array.from({ length: q.count }, (_, i) => `<button class="cobj" style="--r:${(i * 37 % 11) - 5}deg" aria-label="${q.obj.name}">${q.obj.e}<i></i></button>`).join("");
+  $("cOptions").innerHTML = q.options.map(o => `<button class="opt" data-v="${o}">${o}</button>`).join(""); $("cOptions").classList.remove("lock");
+  playSeq([[qFile(q.obj), qText(q.obj)]], 0);
+}
+$("cStage").addEventListener("click", e => {                 // bấm từng vật để đếm: nghe "một, hai, ba..."
+  const b = e.target.closest(".cobj"); if (!b || b.classList.contains("done")) return;
+  const q = state.qs[state.i]; q.tapped++; b.classList.add("done"); b.querySelector("i").textContent = q.tapped;
+  playSeq([[nFile(q.tapped), NUM_WORDS[q.tapped]]], 0);
+});
+$("cReset").addEventListener("click", () => { state.qs[state.i].tapped = 0; setCounted(0); });
+$("cAuto").addEventListener("click", () => {                 // máy đếm giúp: sáng dần từng vật và đọc số
+  const q = state.qs[state.i]; setCounted(0); q.tapped = q.count;
+  playSeq(Array.from({ length: q.count }, (_, k) => [nFile(k + 1), NUM_WORDS[k + 1]]), 250, k => { if (k >= 0) setCounted(k + 1); });
+});
+$("cOptions").addEventListener("click", e => {
+  const b = e.target.closest(".opt"); if (!b || $("cOptions").classList.contains("lock")) return;
+  const q = state.qs[state.i], ok = +b.dataset.v === q.answer; beep(ok);
+  if (!ok) { q.missed = true; b.classList.add("bad"); $("cFeedback").textContent = "Thử lại nhé! 💪 Bé hãy đếm lại từng vật."; return; }
+  $("cOptions").classList.add("lock"); b.classList.add("ok"); setCounted(q.count);
+  $("cFeedback").textContent = `Đúng rồi! 🎉 Có ${q.count} ${q.obj.name}`; confetti();
+  if (!q.missed) { state.got++; state.stars++; }
+  $("cStars").textContent = state.stars; $("starCount").textContent = state.stars;
+  playSeq([[nFile(q.count), NUM_WORDS[q.count]]], 0);
+  setTimeout(() => { if (++state.i < state.qs.length) renderCount(); else finish(); }, 1700);
+});
+
 async function start(subject, section = null) {
+  if (subject === "math") return startCount(+section.split(":")[1]);
   state.subject = subject; state.section = section; state.i = 0; state.got = 0; $("quizStars").textContent = state.stars;
   state.qs = await getQuestions(subject, false, 5, section);
   show("s-quiz"); render();
@@ -325,11 +380,11 @@ function answer(btn, ok) {
 async function finish() {
   const total = state.qs.length;
   $("doneStars").textContent = state.got; show("s-done"); confetti(); speak("Giỏi quá!");
-  $("btnHome").textContent = state.subject === "vi" ? "Chọn bài khác" : "Về trang chủ";
+  $("btnHome").textContent = ["vi", "math"].includes(state.subject) ? "Chọn bài khác" : "Về trang chủ";
   state.history.push({ subject: state.subject, section: state.section, correct: state.got, total, ts: Date.now() });
   try { await saveProgress(state.user.uid, state.subject, state.got, total, state.section); } catch (e) { console.warn("Chưa lưu được", e); }
 }
-const backTo = () => show(state.subject === "vi" ? (state.back || "s-vi") : "s-home");
+const backTo = () => show(["vi", "math"].includes(state.subject) ? (state.back || "s-vi") : "s-home");
 $("btnAgain").addEventListener("click", () => start(state.subject, state.section));
 $("btnHome").addEventListener("click", backTo);
 $("btnBack").addEventListener("click", backTo);

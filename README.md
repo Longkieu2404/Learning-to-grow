@@ -26,7 +26,7 @@ Web phát file mp3 trong `public/audio/letters/` (tên chữ) và `public/audio/
 thiếu file nào thì tự dùng giọng của trình duyệt. Tạo file một lần bằng một trong hai script (cách đọc lấy từ `n`, `w` trong `public/js/alphabet.js`):
 - Google Cloud TTS (dùng API key): đặt biến môi trường `GOOGLE_API_KEY` rồi `python tools/generate_audio_google.py`
 - Miễn phí, không cần khóa: `pip install edge-tts` rồi `python tools/generate_audio.py`
-Mặc định script tạo cả bảng chữ cái lẫn phần Thế giới âm (`public/audio/sounds/`) và bỏ qua file đã có; chỉ tạo một nhóm: thêm `--set alphabet`, `--set sounds` (Khám phá chữ và âm) `--set van` (Bé khám phá vần) hoặc `--set spell` (Đánh vần).
+Mặc định script tạo cả bảng chữ cái lẫn phần Thế giới âm (`public/audio/sounds/`) và bỏ qua file đã có; chỉ tạo một nhóm: thêm `--set alphabet`, `--set sounds` (Khám phá chữ và âm) `--set van` (Bé khám phá vần) `--set spell` (Đánh vần) hoặc `--set math` (Toán – đếm số lượng, 36 file).
 Tạo lại vài file: thêm `--only x aw s-b w-ch1 p-readAs --force` (tên file không có `.mp3`). Xem thêm hướng dẫn ở đầu mỗi script. Không đưa API key lên GitHub.
 
 ## Triển khai
@@ -40,3 +40,7 @@ Thêm âm thanh/ảnh minh họa riêng, nhiều dạng bài (nối, kéo thả,
 Danh sách bài học video nằm trong `public/js/videos-data.js` (mã video YouTube nhúng bằng khung phát chính thức, cần mạng).
 Cập nhật từ danh sách phát khác: `python tools/fetch_playlist.py "<link danh sách phát>"` (cần `GOOGLE_API_KEY` có bật YouTube Data API v3),
 rồi chỉnh tên bài/nhóm trong `public/js/video.js`. Xem hết video lần đầu bé được 1 sao.
+
+## Toán › Đếm số lượng
+Menu Toán → Đếm số lượng → chọn mức (Dễ 1–5, Vừa 3–10, Khó 8–20). Mỗi lượt 8 câu: đếm vật (bấm từng vật hoặc bấm "Đếm giúp bé") rồi chọn số đúng.
+Dữ liệu (vật, hình, tên) nằm trong `public/js/math.js`; âm thanh tạo bằng `python tools/generate_audio_google.py --set math`.

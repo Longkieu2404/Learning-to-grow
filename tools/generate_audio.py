@@ -41,7 +41,7 @@ async def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--voice", default="vi-VN-HoaiMyNeural")
     ap.add_argument("--rate", default="-20%", help="tốc độ đọc, ví dụ -20%% = chậm hơn 20%%")
-    ap.add_argument("--set", choices=["alphabet", "sounds", "van", "spell", "all"], default="all", help="nhóm cần tạo (mặc định: all, file đã có sẽ được bỏ qua)")
+    ap.add_argument("--set", choices=["alphabet", "sounds", "van", "spell", "math", "all"], default="all", help="nhóm cần tạo (mặc định: all, file đã có sẽ được bỏ qua)")
     ap.add_argument("--only", nargs="*", help="chỉ các file này (tên không có .mp3), ví dụ: x aw s-b w-ch1 p-readAs")
     ap.add_argument("--force", action="store_true", help="tạo lại cả file đã có")
     ap.add_argument("--dry-run", action="store_true")

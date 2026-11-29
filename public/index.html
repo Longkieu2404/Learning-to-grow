@@ -108,6 +108,29 @@
         <div class="sp-ctrl"><button class="btn ghost" id="videoPrev">◀ Bài trước</button><button class="btn green" id="videoNext">Bài sau ▶</button></div>
       </section>
 
+      <section id="s-math" class="screen hidden">
+        <header class="top title"><button class="icon" id="btnMathBack" aria-label="Về trang chủ">←</button><h2>Toán</h2></header>
+        <div id="mathGrid" class="grid2"></div>
+      </section>
+
+      <section id="s-count-levels" class="screen hidden">
+        <header class="top title"><button class="icon" id="btnLevelsBack" aria-label="Quay lại">←</button><h2>Đếm số lượng</h2></header>
+        <div id="countLevels" class="levels"></div>
+      </section>
+
+      <section id="s-count" class="screen hidden">
+        <header class="top">
+          <button class="icon" id="btnCountBack" aria-label="Chọn mức khác">←</button>
+          <div class="bar"><i id="cBar"></i></div>
+          <div class="stars">⭐ <b id="cStars">0</b></div>
+        </header>
+        <h2 id="cPrompt"></h2>
+        <div id="cStage" class="cstage"></div>
+        <div class="sp-ctrl"><button class="btn ghost small" id="cAuto">🔊 Đếm giúp bé</button><button class="btn ghost small" id="cReset">↺ Đếm lại</button></div>
+        <div id="cOptions" class="options"></div>
+        <p id="cFeedback" class="feedback" aria-live="polite"></p>
+      </section>
+
       <section id="s-lesson" class="screen hidden">
         <header class="top title">
           <button class="icon" id="btnLessonBack" aria-label="Quay lại">←</button><h2 id="lessonTitle"></h2>

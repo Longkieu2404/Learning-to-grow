@@ -320,3 +320,27 @@ button:focus-visible{outline:4px solid var(--ink);outline-offset:3px}
 #s-video .btn:disabled{opacity:.4;cursor:default}
 @media (max-width:760px){.vbox{width:100%}}
 .grp:nth-child(4) .lesson{background:#fff3c8}.grp:nth-child(5) .lesson{background:#ece6ff}.grp:nth-child(6) .lesson{background:#e4eeff}
+
+/* ===== Toán › Đếm số lượng ===== */
+#s-math,#s-count-levels{width:100%;max-width:none;min-height:calc(100vh - 56px);gap:16px}
+#mathGrid{flex:1;grid-auto-rows:minmax(160px,300px);gap:24px}
+.levels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;width:100%;flex:1}
+.lvl{align-items:center;justify-content:center;text-align:center;gap:14px}
+.lvl .sec-ico{font-size:clamp(2.2rem,4.4vw,4.6rem);letter-spacing:2px}.lvl b{font-size:clamp(2rem,4vw,4rem)}.lvl small{font-size:clamp(1.1rem,1.8vw,1.9rem)}
+#s-count{width:100%;max-width:none;height:calc(100vh - 56px);gap:10px}
+#s-count h2{font-size:clamp(1.6rem,3.2vw,3rem)}
+.cstage{container-type:size;flex:1;min-height:180px;width:100%;display:grid;grid-template-columns:repeat(var(--cols,5),1fr);grid-auto-rows:1fr;
+  align-content:center;gap:8px;background:#fff;border-radius:32px;padding:14px;box-shadow:0 6px 0 rgba(43,45,91,.13)}
+.cobj{position:relative;font:inherit;border:0;background:none;cursor:pointer;line-height:1;padding:0;transform:rotate(var(--r,0deg));
+  font-size:min(calc(70cqw / var(--cols,5)), calc(70cqh / var(--rows,1)));transition:transform .2s}
+.cobj:hover{transform:scale(1.12) rotate(var(--r,0deg))}
+.cobj i{position:absolute;right:8%;bottom:4%;font-style:normal;font-weight:800;font-size:.34em;min-width:1.5em;padding:.1em .2em;border-radius:99px;
+  background:var(--grass);color:#fff;box-shadow:0 2px 0 rgba(0,0,0,.2)}
+.cobj i:empty{display:none}.cobj.done{animation:pop .3s}.cobj.done:not(:hover){opacity:.9}
+#cOptions{grid-template-columns:repeat(4,minmax(0,1fr))}#cOptions .opt{font-size:clamp(2.2rem,5vw,4.4rem);padding:10px 4px}
+@media (max-width:760px){#s-count{height:auto;min-height:calc(100vh - 130px)}.cstage{min-height:240px}#cOptions{grid-template-columns:1fr 1fr}.levels{grid-template-columns:1fr}}
+.cobj{width:100%;min-width:0;display:flex;align-items:center;justify-content:center;font-size:min(calc(56cqw / var(--cols,5)), calc(56cqh / var(--rows,1)))}
+.cobj i{right:6%;bottom:2%}
+.cstage{grid-template-columns:repeat(var(--cols,5),minmax(0,1fr))}
+.cobj{transform:rotate(calc(var(--r,0deg) * .6))}
+.cobj:hover{transform:scale(1.1) rotate(calc(var(--r,0deg) * .6))}
