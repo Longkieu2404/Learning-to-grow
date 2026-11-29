@@ -2,6 +2,7 @@ import { watchUser, login, register, loginGoogle, logout, loadProgress, saveProg
 import { getQuestions, VI_SECTIONS } from "./exercises.js";
 import { ALPHABET } from "./alphabet.js";
 import { SOUND_GROUPS, lessonByKey, snd, sndFile, wordFile } from "./sounds.js";
+import { VIDEO_GROUPS, videoList, videoTitle } from "./video.js";
 import { SPELL_GROUPS, spellLesson, spellClips, TONES } from "./spell.js";
 import { VAN_LEVELS, vanLesson, vanFile, vanWordFile, vanSay, plain, markWord } from "./van.js";
 
@@ -12,7 +13,9 @@ const COLORS = { math: "var(--sky)", vi: "var(--coral)", en: "#f5a623" };
 const state = { user: null, stars: 0, history: [], subject: null, section: null, back: "s-vi", lesson: null, lessonFrom: "s-explore", spell: null, qs: [], i: 0, got: 0 };
 
 // Hiện một màn hình; mọi màn hình trừ đăng nhập nằm trong khung có thanh điều hướng
+let ytPlayer = null, ytReady = null, vToken = 0;   // trình phát YouTube
 function show(id) {
+  if (id !== "s-video") stopVideo();
   document.querySelectorAll(".screen").forEach(s => s.classList.add("hidden"));
   $("shell").classList.toggle("hidden", id === "s-auth");
   $(id).classList.remove("hidden");
@@ -118,14 +121,14 @@ watchUser(async user => {
 const fmt = ts => new Date(ts).toLocaleString("vi-VN", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
 const EMPTY = '<p class="empty">Bé chưa học bài nào.<br>Hãy chọn một môn ở Trang chủ nhé! 🌈</p>';
 
-const secTitle = h => { if (h.section?.startsWith("snd:")) return " · Khám phá chữ và âm"; if (h.section?.startsWith("van:")) return " · Bé khám phá vần"; if (h.section?.startsWith("spell:")) return " · Đánh vần";
+const secTitle = h => { if (h.section?.startsWith("snd:")) return " · Khám phá chữ và âm"; if (h.section?.startsWith("van:")) return " · Bé khám phá vần"; if (h.section?.startsWith("spell:")) return " · Đánh vần"; if (h.section?.startsWith("video:")) return " · Xem video";
   const x = VI_SECTIONS.find(v => v.id === h.section); return x ? " · " + x.title : ""; };
 function renderHistory() {
   const box = $("historyList");
   if (!state.history.length) { box.innerHTML = EMPTY; return; }
   box.innerHTML = [...state.history].sort((a, b) => b.ts - a.ts).slice(0, 50).map(h =>
     `<div class="row"><span class="e">${ICONS[h.subject] || "📘"}</span>${NAMES[h.subject] || ""}${secTitle(h)}
-     <span>${h.correct}/${h.total} câu đúng ngay lần đầu</span><small>${fmt(h.ts)}</small></div>`).join("");
+     <span>${h.section?.startsWith("video:") ? "Đã xem xong video" : `${h.correct}/${h.total} câu đúng ngay lần đầu`}</span><small>${fmt(h.ts)}</small></div>`).join("");
 }
 function renderStats() {
   const H = state.history, sum = k => H.reduce((n, h) => n + h[k], 0);
@@ -155,7 +158,7 @@ $("viGrid").innerHTML = VI_SECTIONS.map((x, i) =>
      <span class="sec-top"><span class="sec-ico">${x.icon}</span><span class="sec-num">${String(i + 1).padStart(2, "0")}</span></span>
      <b>${x.title}</b><small>${x.desc}</small></button>`).join("");
 $("viGrid").addEventListener("click", e => { const b = e.target.closest(".sec"); if (!b) return;
-  const to = { letters: "s-alpha", sounds: "s-sound", spell: "s-spell-list" }[b.dataset.sec];
+  const to = { letters: "s-alpha", sounds: "s-sound", spell: "s-spell-list", video: "s-video-list" }[b.dataset.sec];
   if (to) show(to); else { state.back = "s-vi"; start("vi", b.dataset.sec); } });
 $("btnViBack").addEventListener("click", () => show("s-home"));
 
@@ -250,6 +253,42 @@ $("spGo").addEventListener("click", () => playSeq(spellClips(curWord()), 400, ma
 $("spPrev").addEventListener("click", () => showWord(state.spell.i - 1));
 $("spNext").addEventListener("click", () => showWord(state.spell.i + 1));
 $("spStrip").addEventListener("click", e => { const b = e.target.closest(".thumb"); if (b) showWord(+b.dataset.i); });
+
+// ---------- Xem video (YouTube nhúng) ----------
+$("videoList").innerHTML = VIDEO_GROUPS.map(g => `<div class="grp"><h3>${g.title} <small>${g.sub}</small></h3><div class="lessons">${
+  g.items.map(v => `<button class="lesson l3" data-no="${v.no}"><span class="ln">Bài ${v.no}</span><b>${v.label}</b><small>${v.small}</small></button>`).join("")}</div></div>`).join("");
+$("videoList").addEventListener("click", e => { const b = e.target.closest(".lesson"); if (b) openVideo(+b.dataset.no); });
+$("btnVideoListBack").addEventListener("click", () => show("s-vi"));
+$("btnVideoBack").addEventListener("click", () => show("s-video-list"));
+function stopVideo() { vToken++; try { ytPlayer?.destroy(); } catch {} ytPlayer = null; }   // rời trang thì dừng tiếng
+function loadYT() {
+  if (window.YT?.Player) return Promise.resolve();
+  return ytReady ??= new Promise((res, rej) => {
+    window.onYouTubeIframeAPIReady = res; setTimeout(() => rej(new Error("timeout")), 12000);
+    const s = document.createElement("script"); s.src = "https://www.youtube.com/iframe_api"; s.onerror = () => rej(new Error("offline")); document.head.appendChild(s);
+  }).catch(e => { ytReady = null; throw e; });
+}
+async function openVideo(no) {
+  const i = videoList.findIndex(v => v.no === no), v = videoList[i]; if (!v) return;
+  stopVideo(); const t = vToken;
+  $("videoTitle").textContent = videoTitle(v); $("vMsg").textContent = ""; show("s-video");
+  $("videoPrev").onclick = () => openVideo(videoList[i - 1].no); $("videoNext").onclick = () => openVideo(videoList[i + 1].no);
+  $("videoPrev").disabled = i === 0; $("videoNext").disabled = i === videoList.length - 1;
+  $("ytBox").innerHTML = '<p class="empty">Đang tải video…</p>';
+  try {
+    await loadYT(); if (t !== vToken) return;
+    $("ytBox").innerHTML = '<div id="ytMount"></div>';
+    ytPlayer = new YT.Player("ytMount", { width: "100%", height: "100%", videoId: v.id, host: "https://www.youtube-nocookie.com",
+      playerVars: { rel: 0, playsinline: 1, modestbranding: 1 }, events: { onStateChange: e => { if (e.data === 0) videoEnded(v); } } });
+  } catch { if (t === vToken) $("ytBox").innerHTML = '<p class="empty">Không tải được video 😢<br>Hãy kiểm tra mạng rồi thử lại.</p>'; }
+}
+async function videoEnded(v) {           // xem hết video: thưởng 1 sao cho lần đầu tiên
+  const key = "video:" + v.no;
+  if (state.history.some(h => h.section === key)) { $("vMsg").textContent = "Bé xem lại video rồi, giỏi quá! 👏"; return; }
+  state.stars++; $("starCount").textContent = state.stars; $("vMsg").textContent = "Xem xong rồi! Bé được 1 ⭐"; confetti();
+  state.history.push({ subject: "vi", section: key, correct: 1, total: 1, ts: Date.now() });
+  try { await saveProgress(state.user.uid, "vi", 1, 1, key); } catch (e) { console.warn("Chưa lưu được", e); }
+}
 
 async function start(subject, section = null) {
   state.subject = subject; state.section = section; state.i = 0; state.got = 0; $("quizStars").textContent = state.stars;

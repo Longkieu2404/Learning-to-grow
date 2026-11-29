@@ -14,7 +14,8 @@ const Q = (o, speak, lang = "vi-VN") => ({ emoji: "", ...o, speak: speak || o.pr
 export const VI_SECTIONS = [
   { id: "letters", icon: "🔤", title: "Bảng chữ cái",    desc: "Nhận diện chữ và âm",              color: "#dbe8ff" },
   { id: "sounds",  icon: "🔊", title: "Thế giới âm vần", desc: "Chữ, âm và vần",                   color: "#fde4ef" },
-  { id: "spell",   icon: "🗣️", title: "Đánh vần",        desc: "Ghép âm đầu, vần và thanh điệu",   color: "#ddf9e6" }
+  { id: "spell",   icon: "🗣️", title: "Đánh vần",        desc: "Ghép âm đầu, vần và thanh điệu",   color: "#ddf9e6" },
+  { id: "video",   icon: "🎬", title: "Xem video",       desc: "Tiếng Việt lớp 1 – Cánh Diều",     color: "#fff0c2" }
 ];
 
 // ===== Toán & Tiếng Anh (bài tập tạo sẵn) =====

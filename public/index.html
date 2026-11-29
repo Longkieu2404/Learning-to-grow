@@ -96,6 +96,18 @@
         <div id="spStrip" class="strip"></div>
       </section>
 
+      <section id="s-video-list" class="screen hidden">
+        <header class="top title"><button class="icon" id="btnVideoListBack" aria-label="Quay lại">←</button><h2>Xem video</h2></header>
+        <div id="videoList" class="groups"></div>
+      </section>
+
+      <section id="s-video" class="screen hidden">
+        <header class="top title"><button class="icon" id="btnVideoBack" aria-label="Quay lại">←</button><h2 id="videoTitle"></h2></header>
+        <div id="ytBox" class="vbox"></div>
+        <p id="vMsg" class="feedback" aria-live="polite"></p>
+        <div class="sp-ctrl"><button class="btn ghost" id="videoPrev">◀ Bài trước</button><button class="btn green" id="videoNext">Bài sau ▶</button></div>
+      </section>
+
       <section id="s-lesson" class="screen hidden">
         <header class="top title">
           <button class="icon" id="btnLessonBack" aria-label="Quay lại">←</button><h2 id="lessonTitle"></h2>

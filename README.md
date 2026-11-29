@@ -35,3 +35,8 @@ Tạo lại vài file: thêm `--only x aw s-b w-ch1 p-readAs --force` (tên file
 
 ## Việc nên làm tiếp
 Thêm âm thanh/ảnh minh họa riêng, nhiều dạng bài (nối, kéo thả, tập tô chữ), báo cáo cho phụ huynh, nhiều hồ sơ bé trong 1 tài khoản, GitHub Actions tự deploy.
+
+## Xem video (YouTube)
+Danh sách bài học video nằm trong `public/js/videos-data.js` (mã video YouTube nhúng bằng khung phát chính thức, cần mạng).
+Cập nhật từ danh sách phát khác: `python tools/fetch_playlist.py "<link danh sách phát>"` (cần `GOOGLE_API_KEY` có bật YouTube Data API v3),
+rồi chỉnh tên bài/nhóm trong `public/js/video.js`. Xem hết video lần đầu bé được 1 sao.
