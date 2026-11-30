@@ -2,7 +2,7 @@ import { watchUser, login, register, loginGoogle, logout, loadProgress, saveProg
 import { getQuestions, VI_SECTIONS } from "./exercises.js";
 import { ALPHABET } from "./alphabet.js";
 import { SOUND_GROUPS, lessonByKey, snd, sndFile, wordFile } from "./sounds.js";
-import { MATH_SECTIONS, LEVELS, NUM_WORDS, countQuestions, nFile, qFile, qText } from "./math.js";
+import { MATH_SECTIONS, LEVELS, NUM_WORDS, countQuestions, nFile, qFile, qText, CMP, cFile, cmpQuestions, SIZE_SCALE } from "./math.js";
 import { VIDEO_GROUPS, videoList, videoTitle } from "./video.js";
 import { SPELL_GROUPS, spellLesson, spellClips, TONES } from "./spell.js";
 import { VAN_LEVELS, vanLesson, vanFile, vanWordFile, vanSay, plain, markWord } from "./van.js";
@@ -122,7 +122,7 @@ watchUser(async user => {
 const fmt = ts => new Date(ts).toLocaleString("vi-VN", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
 const EMPTY = '<p class="empty">Bé chưa học bài nào.<br>Hãy chọn một môn ở Trang chủ nhé! 🌈</p>';
 
-const secTitle = h => { if (h.section?.startsWith("snd:")) return " · Khám phá chữ và âm"; if (h.section?.startsWith("van:")) return " · Bé khám phá vần"; if (h.section?.startsWith("spell:")) return " · Đánh vần"; if (h.section?.startsWith("video:")) return " · Xem video"; if (h.section?.startsWith("count:")) return " · Đếm số lượng";
+const secTitle = h => { if (h.section?.startsWith("snd:")) return " · Khám phá chữ và âm"; if (h.section?.startsWith("van:")) return " · Bé khám phá vần"; if (h.section?.startsWith("spell:")) return " · Đánh vần"; if (h.section?.startsWith("video:")) return " · Xem video"; if (h.section?.startsWith("count:")) return " · Đếm số lượng"; if (h.section?.startsWith("cmp:")) return " · So sánh";
   const x = VI_SECTIONS.find(v => v.id === h.section); return x ? " · " + x.title : ""; };
 function renderHistory() {
   const box = $("historyList");
@@ -296,7 +296,7 @@ async function videoEnded(v) {           // xem hết video: thưởng 1 sao cho
 $("mathGrid").innerHTML = MATH_SECTIONS.map((x, i) =>
   `<button class="sec" data-sec="${x.id}" style="background:${x.color}"><span class="sec-top"><span class="sec-ico">${x.icon}</span><span class="sec-num">${String(i + 1).padStart(2, "0")}</span></span>
      <b>${x.title}</b><small>${x.desc}</small></button>`).join("");
-$("mathGrid").addEventListener("click", e => { if (e.target.closest(".sec")) show("s-count-levels"); });
+$("mathGrid").addEventListener("click", e => { const b = e.target.closest(".sec"); if (b) show(b.dataset.sec === "compare" ? "s-cmp-list" : "s-count-levels"); });
 $("btnMathBack").addEventListener("click", () => show("s-home"));
 $("btnLevelsBack").addEventListener("click", () => show("s-math"));
 $("countLevels").innerHTML = LEVELS.map(l =>
@@ -344,8 +344,59 @@ $("cOptions").addEventListener("click", e => {
   setTimeout(() => { if (++state.i < state.qs.length) renderCount(); else finish(); }, 1700);
 });
 
+// ---------- Toán › So sánh ----------
+$("cmpList").innerHTML = [[2, "So sánh hai vật"], [3, "So sánh nhiều vật – tìm nhất"]].map(([n, title]) =>
+  `<div class="grp"><h3>${title}</h3><div class="lessons">${CMP.filter(l => l.n === n).map((l, i) =>
+    `<button class="lesson l4" data-id="${l.id}"><span class="ln">Bài ${i + 1}</span><b>${l.title}</b><small>${l.icon}</small></button>`).join("")}</div></div>`).join("");
+$("cmpList").addEventListener("click", e => { const b = e.target.closest(".lesson"); if (b) startCmp(b.dataset.id); });
+$("btnCmpListBack").addEventListener("click", () => show("s-math"));
+$("btnCmpBack").addEventListener("click", () => show("s-cmp-list"));
+function startCmp(id) {
+  state.subject = "math"; state.section = "cmp:" + id; state.back = "s-cmp-list";
+  state.qs = cmpQuestions(id); state.i = 0; state.got = 0; $("mStars").textContent = state.stars; show("s-cmp"); renderCmp();
+}
+const cmpBtn = (i, cls, inner, st = "") => `<button class="citem ${cls}" data-i="${i}" style="${st}">${inner}</button>`;
+function cmpHTML(q) {
+  const it = q.items;
+  switch (q.type) {
+    case "size":   return it.map((x, i) => cmpBtn(i, "", x.e, `--s:${SIZE_SCALE[x.v]}`)).join("");
+    case "tower":  return it.map((x, i) => cmpBtn(i, "tw", Array.from({ length: x.v }, () => `<i style="background:${x.color}"></i>`).join(""))).join("");
+    case "ribbon": return it.map((x, i) => cmpBtn(i, "rb", `<i style="width:${x.v}%;--c:${x.color}"></i>`)).join("");
+    case "count":  return it.map((x, i) => cmpBtn(i, "cb", x.e.repeat(x.v))).join("");
+    case "number": return it.map((x, i) => cmpBtn(i, "nb", x.v)).join("");
+    default:       // weight: 2 vật đặt lên cái cân, 3 vật xếp hàng
+      return it.length === 2
+        ? `<div class="bal"><div class="beam">${it.map((x, i) => `<div class="pan">${cmpBtn(i, "wt", `<span>${x.e}</span><small>${x.name}</small>`)}</div>`).join("")}</div><div class="stand"></div></div>`
+        : it.map((x, i) => cmpBtn(i, "wt", `<span>${x.e}</span><small>${x.name}</small>`)).join("");
+  }
+}
+function renderCmp() {
+  const q = state.qs[state.i]; q.missed = false;
+  $("mBar").style.width = (state.i / state.qs.length * 100) + "%"; $("mFeedback").textContent = ""; $("mPrompt").textContent = q.text;
+  $("mStage").classList.remove("lock");
+  $("mStage").innerHTML = `<div class="cmp ${q.type} n${q.items.length}" style="--n:${q.items.length}">${cmpHTML(q)}</div>`;
+  playSeq([[cFile(q.lesson, q.dir), q.text]], 0);
+}
+$("mListen").addEventListener("click", () => { const q = state.qs[state.i]; playSeq([[cFile(q.lesson, q.dir), q.text]], 0); });
+$("mStage").addEventListener("click", e => {
+  const b = e.target.closest(".citem"); if (!b || $("mStage").classList.contains("lock")) return;
+  const q = state.qs[state.i], ok = +b.dataset.i === q.answer; beep(ok);
+  if (!ok) { q.missed = true; b.classList.add("bad"); $("mFeedback").textContent = "Thử lại nhé! 💪 Bé nhìn kỹ lại nào."; setTimeout(() => b.classList.remove("bad"), 500); return; }
+  $("mStage").classList.add("lock"); b.classList.add("ok");
+  document.querySelectorAll("#mStage .citem").forEach(x => { if (x !== b) x.classList.add("dim"); });
+  const a = q.items[q.answer], other = q.items[1 - q.answer];
+  if (q.type === "weight" && q.items.length === 2) {                      // cái cân nghiêng về phía vật nặng hơn
+    const heavy = q.items[0].v > q.items[1].v ? 0 : 1; $("mStage").querySelector(".beam").style.setProperty("--tilt", heavy === 0 ? "-11deg" : "11deg");
+  }
+  $("mFeedback").textContent = "Đúng rồi! 🎉 " + (q.type === "weight" ? `${a.name} ${q.words[q.dir]}` : q.type === "number" && q.items.length === 2 ? `${a.v} ${q.words[q.dir]} ${other.v}` : "Bé giỏi quá!");
+  confetti();
+  if (!q.missed) { state.got++; state.stars++; }
+  $("mStars").textContent = state.stars; $("starCount").textContent = state.stars;
+  setTimeout(() => { if (++state.i < state.qs.length) renderCmp(); else finish(); }, 2000);
+});
+
 async function start(subject, section = null) {
-  if (subject === "math") return startCount(+section.split(":")[1]);
+  if (subject === "math") return section.startsWith("cmp:") ? startCmp(section.slice(4)) : startCount(+section.split(":")[1]);
   state.subject = subject; state.section = section; state.i = 0; state.got = 0; $("quizStars").textContent = state.stars;
   state.qs = await getQuestions(subject, false, 5, section);
   show("s-quiz"); render();

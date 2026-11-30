@@ -83,7 +83,11 @@ def math_jobs():
     if len(nums) != 21 or len(objs) < 10:
         sys.exit(f"math.js: đọc được {len(nums)} số, {len(objs)} vật — kiểm tra lại định dạng")
     d = OUT / "math"
-    return [(d / f"n-{k}.mp3", nums[k]) for k in range(1, 21)] + [(d / f"q-{i}.mp3", f"Có bao nhiêu {n}?") for i, n in objs]
+    cmp = re.findall(r'\{\s*id:\s*"(\w+)",\s*n:\s*\d,\s*type:\s*"\w+",\s*title:\s*"[^"]*",\s*icon:\s*"[^"]*",\s*words:\s*\["([^"]+)",\s*"([^"]+)"\],\s*who:\s*"([^"]+)"\s*\}', t)
+    if len(cmp) < 10:
+        sys.exit(f"math.js: đọc được {len(cmp)} bài so sánh — kiểm tra lại định dạng")
+    return ([(d / f"n-{k}.mp3", nums[k]) for k in range(1, 21)] + [(d / f"q-{i}.mp3", f"Có bao nhiêu {n}?") for i, n in objs]
+            + [(d / f"c-{i}-{k}.mp3", f"{who} {w}?") for i, w0, w1, who in cmp for k, w in ((0, w0), (1, w1))])
 
 def build_jobs(which="all", only=None):
     jobs = (alphabet_jobs() if which in ("alphabet", "all") else []) + (sounds_jobs() if which in ("sounds", "all") else []) + (van_jobs() if which in ("van", "all") else []) + (spell_jobs() if which in ("spell", "all") else []) + (math_jobs() if which in ("math", "all") else [])
