@@ -86,7 +86,11 @@ def math_jobs():
     cmp = re.findall(r'\{\s*id:\s*"(\w+)",\s*n:\s*\d,\s*type:\s*"\w+",\s*title:\s*"[^"]*",\s*icon:\s*"[^"]*",\s*words:\s*\["([^"]+)",\s*"([^"]+)"\],\s*who:\s*"([^"]+)"\s*\}', t)
     if len(cmp) < 10:
         sys.exit(f"math.js: đọc được {len(cmp)} bài so sánh — kiểm tra lại định dạng")
-    return ([(d / f"n-{k}.mp3", nums[k]) for k in range(1, 21)] + [(d / f"q-{i}.mp3", f"Có bao nhiêu {n}?") for i, n in objs]
+    a = (ROOT / "public/js/add.js").read_text(encoding="utf8"); a0 = a.index("export const ADD_PHRASES")        # phép cộng: "cộng", "bằng", "bằng mấy?"
+    add = re.findall(r'(\w+):\s*"([^"]+)"', a[a0:a.index("};", a0)])
+    if len(add) != 3:
+        sys.exit(f"add.js: đọc được {len(add)} câu dẫn (cần 3)")
+    return ([(d / f"p-{k}.mp3", v) for k, v in add] + [(d / f"n-{k}.mp3", nums[k]) for k in range(1, 21)] + [(d / f"q-{i}.mp3", f"Có bao nhiêu {n}?") for i, n in objs]
             + [(d / f"c-{i}-{k}.mp3", f"{who} {w}?") for i, w0, w1, who in cmp for k, w in ((0, w0), (1, w1))])
 
 def build_jobs(which="all", only=None):

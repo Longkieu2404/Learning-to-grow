@@ -26,7 +26,7 @@ Web phát file mp3 trong `public/audio/letters/` (tên chữ) và `public/audio/
 thiếu file nào thì tự dùng giọng của trình duyệt. Tạo file một lần bằng một trong hai script (cách đọc lấy từ `n`, `w` trong `public/js/alphabet.js`):
 - Google Cloud TTS (dùng API key): đặt biến môi trường `GOOGLE_API_KEY` rồi `python tools/generate_audio_google.py`
 - Miễn phí, không cần khóa: `pip install edge-tts` rồi `python tools/generate_audio.py`
-Mặc định script tạo cả bảng chữ cái lẫn phần Thế giới âm (`public/audio/sounds/`) và bỏ qua file đã có; chỉ tạo một nhóm: thêm `--set alphabet`, `--set sounds` (Khám phá chữ và âm) `--set van` (Bé khám phá vần) `--set spell` (Đánh vần) hoặc `--set math` (Toán – đếm số lượng và so sánh, 58 file).
+Mặc định script tạo cả bảng chữ cái lẫn phần Thế giới âm (`public/audio/sounds/`) và bỏ qua file đã có; chỉ tạo một nhóm: thêm `--set alphabet`, `--set sounds` (Khám phá chữ và âm) `--set van` (Bé khám phá vần) `--set spell` (Đánh vần) hoặc `--set math` (Toán – đếm số lượng, so sánh và phép cộng, 61 file).
 Tạo lại vài file: thêm `--only x aw s-b w-ch1 p-readAs --force` (tên file không có `.mp3`). Xem thêm hướng dẫn ở đầu mỗi script. Không đưa API key lên GitHub.
 
 ## Triển khai
@@ -48,3 +48,7 @@ Dữ liệu (vật, hình, tên) nằm trong `public/js/math.js`; âm thanh tạ
 ## Toán › So sánh
 11 bài: lớn–bé, cao–thấp, dài–ngắn, nặng–nhẹ (cái cân nghiêng khi trả lời đúng), nhiều–ít, số lớn–số bé; và tìm "nhất" khi so sánh 3 vật
 (lớn nhất–nhỏ nhất, cao nhất–thấp nhất, dài nhất–ngắn nhất, nặng nhất–nhẹ nhất, số lớn nhất–bé nhất). Dữ liệu và câu hỏi nằm trong `public/js/math.js` (mục `CMP`).
+
+## Toán › Phép cộng
+9 bài: cộng 1 chữ số (phạm vi 5 – hình ảnh; phạm vi 10 và cộng qua 10 – ô mười), 2 chữ số (tròn chục, không nhớ, có nhớ – khối chục và đơn vị),
+3 chữ số (tròn trăm, không nhớ, có nhớ – cột dọc). Mỗi câu có nút "Xem cách làm" (từng bước, có nhớ). Dữ liệu và cách sinh bài nằm trong `public/js/add.js`.

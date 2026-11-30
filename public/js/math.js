@@ -1,7 +1,8 @@
 // Toán › Đếm số lượng: đếm các vật trong hình rồi chọn đáp án đúng.
 export const MATH_SECTIONS = [
   { id: "count", icon: "🔢", title: "Đếm số lượng", desc: "Đếm các vật và chọn đáp án", color: "#dbe8ff" },
-  { id: "compare", icon: "⚖️", title: "So sánh", desc: "Lớn – bé, cao – thấp, nặng – nhẹ, nhất – nhì...", color: "#ddf9e6" }
+  { id: "compare", icon: "⚖️", title: "So sánh", desc: "Lớn – bé, cao – thấp, nặng – nhẹ, nhất – nhì...", color: "#ddf9e6" },
+  { id: "add", icon: "➕", title: "Phép cộng", desc: "Cộng 1, 2, 3 chữ số – có hình minh họa", color: "#fff0c2" }
 ];
 export const LEVELS = [
   { id: 1, title: "Dễ",  desc: "Đếm từ 1 đến 5",   icon: "🍎🍎🍎", range: [1, 5],  color: "#ddf9e6" },
