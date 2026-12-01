@@ -19,6 +19,7 @@
       <input id="email" type="email" placeholder="Email của bố mẹ" required autocomplete="email">
       <input id="password" type="password" placeholder="Mật khẩu (từ 6 ký tự)" minlength="6" required autocomplete="current-password">
       <p id="authMsg" class="msg" role="alert"></p>
+      <p id="bootErr" class="msg" role="alert" hidden></p>
       <button class="btn green" id="btnLogin" type="submit">Đăng nhập</button>
       <button class="btn ghost" id="btnRegister" type="button">Tạo tài khoản mới</button>
       <div class="or"><span>hoặc</span></div>
@@ -226,6 +227,15 @@
   </div>
 </main>
 <canvas id="fx"></canvas>
+<script>
+/* Nếu một file JavaScript không tải được (thiếu file / lệch phiên bản), báo ngay trên màn hình đăng nhập thay vì im lặng */
+(function () {
+  function show(m) { var p = document.getElementById("bootErr"); if (!p) return; p.hidden = false;
+    p.textContent = "⚠️ Trang chưa tải đủ. Hãy bấm Ctrl+F5. Nếu vẫn lỗi, gửi dòng này cho người hỗ trợ: " + m; }
+  window.addEventListener("error", function (e) { show(e.target && e.target.src ? "không tải được " + e.target.src.split("/").slice(-2).join("/") + " (có file .js bị thiếu hoặc là bản cũ)" : (e.message || "lỗi")); }, true);
+  window.addEventListener("unhandledrejection", function (e) { show(String((e.reason && e.reason.message) || e.reason)); });
+})();
+</script>
 <script type="module" src="js/app.js"></script>
 </body>
 </html>

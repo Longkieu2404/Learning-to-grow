@@ -62,7 +62,7 @@ export function addQuestions(id, n = 8) {
   while (qs.length < n) {
     const [a, b] = pair(id), key = a + "+" + b; if (seen.has(key)) continue; seen.add(key);
     const text = `${numWords(a)} cộng ${numWords(b)} bằng mấy?`;
-    qs.push({ id, a, b, sum: a + b, answer: a + b, options: options(a, b), e: [E[qs.length % 10], E[(qs.length + 3) % 10]], text,
+    qs.push({ id, a, b, sum: a + b, answer: a + b, options: options(a, b), e: [E[qs.length % E.length], E[qs.length % E.length]], text,
       clips: a <= 20 && b <= 20 ? [[nFile(a), NUM_WORDS[a]], [pFile("cong"), ADD_PHRASES.cong], [nFile(b), NUM_WORDS[b]], [pFile("bangmay"), ADD_PHRASES.bangmay]] : null });
   }
   return qs;
@@ -75,7 +75,7 @@ const cubes = (n, c) => `<div class="cubes ${c}">${"<s></s>".repeat(n)}</div>`;
 const numBlocks = (v, c) => `<div class="nb">${rods(Math.floor(v / 10), c)}${v % 10 ? cubes(v % 10, c) : ""}</div>`;
 export function addVisual(q) {
   const { id, a, b } = q, eq = `<div class="aeq">${a} + ${b} = <b id="aAns">?</b></div>`;
-  if (id === "add5") return eq + `<div class="addvis"><div class="grpbox g1">${q.e[0].repeat(a)}</div><i>+</i><div class="grpbox g2">${q.e[1].repeat(b)}</div></div>`;
+  if (id === "add5") return eq + `<div class="addvis"><div class="grpbox g1">${q.e[0].repeat(a)}</div><i>+</i><div class="grpbox g2">${q.e[0].repeat(b)}</div></div>`;
   if (id === "add10") return eq + `<div class="addvis"><div class="frame">${dots(a, b)}</div></div>`;
   if (id === "add20") { const f = 10 - a; return eq + `<div class="addvis"><div class="frame">${dots(a, f)}</div><i>+</i><div class="frame">${dots(0, b - f)}</div></div>`; }
   if (id === "tens") return eq + `<div class="addvis">${numBlocks(a, "c1")}<i>+</i>${numBlocks(b, "c2")}</div>`;
